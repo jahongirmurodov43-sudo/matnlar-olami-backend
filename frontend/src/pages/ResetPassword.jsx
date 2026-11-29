@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
+import { useTranslation } from 'react-i18next';
 
 function ResetPassword() {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
   const navigate = useNavigate();
@@ -16,15 +18,15 @@ function ResetPassword() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (password !== confirm) { setErr('Parollar mos kelmadi'); return; }
-    if (password.length < 6) { setErr('Parol kamida 6 ta belgi bo\'lishi kerak'); return; }
+    if (password !== confirm) { setErr(t('auth.passwordsMismatch')); return; }
+    if (password.length < 6) { setErr(t('auth.passwordTooShort')); return; }
     setLoading(true); setMsg(''); setErr('');
     try {
       const res = await axios.post(`${API_BASE_URL}/api/auth/reset-password`, { token, password });
       setMsg(res.data.message);
       setTimeout(() => navigate('/login'), 2500);
     } catch (error) {
-      setErr(error.response?.data?.message || 'Xatolik yuz berdi.');
+      setErr(error.response?.data?.message || t('common.errorGeneric'));
     } finally {
       setLoading(false);
     }
@@ -33,8 +35,8 @@ function ResetPassword() {
   if (!token) return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <div style={{ textAlign: 'center', fontFamily: 'var(--font-body)', color: 'var(--ink-muted)' }}>
-        <p>Havola noto'g'ri.</p>
-        <Link to="/login" style={{ color: 'var(--forest)' }}>Kirish sahifasiga qaytish</Link>
+        <p>{t('auth.invalidLink')}</p>
+        <Link to="/login" style={{ color: 'var(--forest)' }}>{t('auth.backToLogin')}</Link>
       </div>
     </div>
   );
@@ -44,14 +46,14 @@ function ResetPassword() {
       <div style={{ width: '100%', maxWidth: '420px' }}>
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
           <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>🔒</div>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', marginBottom: '0.4rem' }}>Yangi parol o'rnatish</h1>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', marginBottom: '0.4rem' }}>{t('auth.resetTitle')}</h1>
         </div>
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <div style={{ position: 'relative' }}>
             <input
               type={showPass ? 'text' : 'password'}
-              placeholder="Yangi parol (kamida 6 ta belgi)"
+              placeholder={t('auth.newPasswordPlaceholder')}
               value={password}
               onChange={e => setPassword(e.target.value)}
               required
@@ -63,7 +65,7 @@ function ResetPassword() {
           </div>
           <input
             type={showPass ? 'text' : 'password'}
-            placeholder="Parolni tasdiqlang"
+            placeholder={t('auth.confirmPassword')}
             value={confirm}
             onChange={e => setConfirm(e.target.value)}
             required
@@ -77,7 +79,7 @@ function ResetPassword() {
           )}
           {msg && (
             <div style={{ fontFamily: 'var(--font-body)', fontSize: '0.88rem', padding: '10px 14px', borderRadius: '8px', background: '#eafaf1', border: '1px solid #27ae60', color: '#155724' }}>
-              ✓ {msg} Kirish sahifasiga yo'naltirilmoqda...
+              ✓ {msg} {t('auth.redirecting')}
             </div>
           )}
 
@@ -86,7 +88,7 @@ function ResetPassword() {
             disabled={loading || !!msg}
             style={{ fontFamily: 'var(--font-body)', background: 'var(--forest)', color: 'white', border: 'none', padding: '13px', borderRadius: '10px', cursor: (loading || !!msg) ? 'not-allowed' : 'pointer', fontSize: '1rem', fontWeight: 600, opacity: (loading || !!msg) ? 0.7 : 1 }}
           >
-            {loading ? 'Saqlanmoqda...' : 'Parolni o\'zgartirish'}
+            {loading ? t('common.saving') : t('auth.changePassword')}
           </button>
         </form>
       </div>

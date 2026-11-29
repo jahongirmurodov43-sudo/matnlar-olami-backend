@@ -1,17 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { useTranslation } from 'react-i18next';
 import { useProgress } from '../hooks/useProgress';
+import { ROMAN } from '../i18n';
 
-const QUARTERS = [
-  { id: 1, label: 'I-chorak' },
-  { id: 2, label: 'II-chorak' },
-  { id: 3, label: 'III-chorak' },
-  { id: 4, label: 'IV-chorak' },
-];
+const QUARTERS = [1, 2, 3, 4];
 
 function GradePage({ user }) {
-  const lang = 'uz';
+  const { t, i18n } = useTranslation();
+  const lang = i18n.resolvedLanguage;
   const { grade } = useParams();
   const navigate = useNavigate();
   const { isRead } = useProgress();
@@ -21,12 +19,12 @@ function GradePage({ user }) {
 
   useEffect(() => {
     axios
-      .get(`${API_BASE_URL}/api/texts?grade=${grade}&language=${lang}`)
+      .get(`${API_BASE_URL}/api/texts`, { params: { grade, language: lang } })
       .then(res => setTexts(res.data))
       .catch(err => console.error(err));
   }, [grade, lang, API_BASE_URL]);
 
-  const filtered = texts.filter(t => t.quarter === activeQuarter);
+  const filtered = texts.filter(text => text.quarter === activeQuarter);
 
   return (
     <div style={{ minHeight: '100vh', padding: '2rem 1.5rem' }}>
@@ -34,19 +32,19 @@ function GradePage({ user }) {
 
         {/* Breadcrumb */}
         <nav style={{ fontFamily: 'var(--font-body)', fontSize: '0.85rem', color: 'var(--ink-muted)', marginBottom: '1.5rem' }}>
-          <Link to="/" style={{ color: 'var(--ink-muted)', textDecoration: 'none' }}>Bosh sahifa</Link>
+          <Link to="/" style={{ color: 'var(--ink-muted)', textDecoration: 'none' }}>{t('common.home')}</Link>
           <span style={{ margin: '0 0.5rem' }}>/</span>
-          <span>{grade}-sinf</span>
+          <span>{t('common.grade', { n: grade })}</span>
         </nav>
 
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
           <div>
             <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2.5rem', marginBottom: '0.25rem' }}>
-              {grade}-sinf
+              {t('common.grade', { n: grade })}
             </h1>
             <p style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-muted)', fontSize: '0.9rem' }}>
-              Choraklar bo'yicha matnlar ro'yxati
+              {t('grade.subtitle')}
             </p>
           </div>
           {user?.role === 'admin' && (
@@ -60,7 +58,7 @@ function GradePage({ user }) {
               fontSize: '0.9rem',
               fontWeight: 500,
             }}>
-              + Yangi matn qo'shish
+              {t('grade.addText')}
             </Link>
           )}
         </div>
@@ -69,8 +67,8 @@ function GradePage({ user }) {
         <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '2rem', borderBottom: '2px solid var(--border)', paddingBottom: '0' }}>
           {QUARTERS.map(q => (
             <button
-              key={q.id}
-              onClick={() => setActiveQuarter(q.id)}
+              key={q}
+              onClick={() => setActiveQuarter(q)}
               style={{
                 fontFamily: 'var(--font-body)',
                 background: 'none',
@@ -78,16 +76,16 @@ function GradePage({ user }) {
                 padding: '10px 20px',
                 cursor: 'pointer',
                 fontSize: '0.9rem',
-                color: activeQuarter === q.id ? 'var(--forest-deep)' : 'var(--ink-muted)',
-                fontWeight: activeQuarter === q.id ? 600 : 400,
-                borderBottom: activeQuarter === q.id ? '2px solid var(--forest-deep)' : '2px solid transparent',
+                color: activeQuarter === q ? 'var(--forest-deep)' : 'var(--ink-muted)',
+                fontWeight: activeQuarter === q ? 600 : 400,
+                borderBottom: activeQuarter === q ? '2px solid var(--forest-deep)' : '2px solid transparent',
                 marginBottom: '-2px',
                 transition: 'color 0.2s',
               }}
             >
-              {q.label}
+              {t('common.quarterTab', { roman: ROMAN[q - 1], n: q })}
               <span style={{ marginLeft: '6px', fontSize: '0.75rem', color: 'var(--ink-muted)' }}>
-                {texts.filter(t => t.quarter === q.id).length}
+                {texts.filter(text => text.quarter === q).length}
               </span>
             </button>
           ))}
@@ -96,7 +94,7 @@ function GradePage({ user }) {
         {/* Text list */}
         {filtered.length === 0 ? (
           <p style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-muted)', textAlign: 'center', padding: '3rem 0', fontStyle: 'italic' }}>
-            Bu chorakda hali matn yo'q
+            {t('grade.empty')}
           </p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
@@ -128,16 +126,16 @@ function GradePage({ user }) {
                     </div>
                     <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                       <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.75rem', background: 'var(--paper-dark)', color: 'var(--ink-muted)', padding: '2px 10px', borderRadius: '20px' }}>
-                        {activeQuarter}-chorak
+                        {t('common.quarter', { n: activeQuarter })}
                       </span>
                       {text.questions?.length > 0 && (
                         <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.75rem', background: 'var(--paper-dark)', color: 'var(--ink-muted)', padding: '2px 10px', borderRadius: '20px' }}>
-                          {text.questions.length} ta savol
+                          {t('common.questionsCount', { count: text.questions.length })}
                         </span>
                       )}
                       {text.difficulty && (
                         <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.75rem', padding: '2px 10px', borderRadius: '20px', background: text.difficulty === 'easy' ? '#dcfce7' : text.difficulty === 'hard' ? '#fee2e2' : '#fef9c3', color: text.difficulty === 'easy' ? '#16a34a' : text.difficulty === 'hard' ? '#dc2626' : '#ca8a04' }}>
-                          {text.difficulty === 'easy' ? '🟢 Oson' : text.difficulty === 'hard' ? '🔴 Qiyin' : '🟡 O\'rta'}
+                          {t(`difficulty.${['easy', 'hard'].includes(text.difficulty) ? text.difficulty : 'medium'}`)}
                         </span>
                       )}
                     </div>
@@ -155,7 +153,7 @@ function GradePage({ user }) {
             onClick={() => navigate('/')}
             style={{ fontFamily: 'var(--font-body)', background: 'none', border: '1px solid var(--border)', padding: '8px 20px', borderRadius: '8px', cursor: 'pointer', color: 'var(--ink-soft)', fontSize: '0.9rem' }}
           >
-            ← Bosh sahifaga qaytish
+            ← {t('common.backHome')}
           </button>
         </div>
       </div>

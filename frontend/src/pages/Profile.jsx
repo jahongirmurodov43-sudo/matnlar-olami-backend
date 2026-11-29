@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
+import { useTranslation } from 'react-i18next';
 import { useProgress } from '../hooks/useProgress';
 import { useFavorites } from '../hooks/useFavorites';
 import BackButton from '../components/BackButton';
@@ -18,6 +19,7 @@ const inputStyle = {
 };
 
 function Profile({ user, setUser }) {
+  const { t } = useTranslation();
   const [name, setName] = useState(user?.name || '');
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -41,7 +43,7 @@ function Profile({ user, setUser }) {
       const updated = { ...user, name: res.data.user.name };
       setUser(updated);
       localStorage.setItem('user', JSON.stringify(updated));
-      setMessage({ ok: true, text: 'Muvaffaqiyatli saqlandi' });
+      setMessage({ ok: true, text: t('profile.savedOk') });
       setCurrentPassword('');
       setNewPassword('');
     } catch (err) {
@@ -56,18 +58,18 @@ function Profile({ user, setUser }) {
       <div className="container" style={{ maxWidth: '560px' }}>
 
         <nav style={{ fontFamily: 'var(--font-body)', fontSize: '0.85rem', color: 'var(--ink-muted)', marginBottom: '1.5rem' }}>
-          <Link to="/" style={{ color: 'var(--ink-muted)', textDecoration: 'none' }}>Bosh sahifa</Link>
+          <Link to="/" style={{ color: 'var(--ink-muted)', textDecoration: 'none' }}>{t('common.home')}</Link>
           <span style={{ margin: '0 0.5rem' }}>/</span>
-          <span>Profil</span>
+          <span>{t('profile.title')}</span>
         </nav>
 
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2.2rem', marginBottom: '2rem' }}>Profil</h1>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2.2rem', marginBottom: '2rem' }}>{t('profile.title')}</h1>
 
         {/* Stats */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '2.5rem' }}>
           {[
-            { label: 'O\'qilgan matnlar', value: read.length, icon: '✓', color: 'var(--forest)' },
-            { label: 'Sevimlilar', value: favorites.length, icon: '♥', color: '#c0392b' },
+            { label: t('profile.readTexts'), value: read.length, icon: '✓', color: 'var(--forest)' },
+            { label: t('profile.favorites'), value: favorites.length, icon: '♥', color: '#c0392b' },
           ].map(s => (
             <div key={s.label} style={{ background: 'var(--paper-light)', border: '1px solid var(--border-soft)', borderRadius: '12px', padding: '1.25rem', textAlign: 'center' }}>
               <div style={{ fontSize: '1.5rem', marginBottom: '0.25rem' }}>{s.icon}</div>
@@ -79,29 +81,29 @@ function Profile({ user, setUser }) {
 
         {/* Edit form */}
         <div style={{ background: 'var(--paper-light)', border: '1px solid var(--border-soft)', borderRadius: '12px', padding: '1.75rem' }}>
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', marginBottom: '1.25rem', color: 'var(--forest-deep)' }}>Ma'lumotlarni tahrirlash</h2>
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', marginBottom: '1.25rem', color: 'var(--forest-deep)' }}>{t('profile.editInfo')}</h2>
 
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
             <div>
-              <label style={{ fontFamily: 'var(--font-body)', fontSize: '0.82rem', color: 'var(--ink-muted)', display: 'block', marginBottom: '4px' }}>Ism</label>
+              <label style={{ fontFamily: 'var(--font-body)', fontSize: '0.82rem', color: 'var(--ink-muted)', display: 'block', marginBottom: '4px' }}>{t('profile.name')}</label>
               <input style={inputStyle} type="text" value={name} onChange={e => setName(e.target.value)} required />
             </div>
 
             <div>
-              <label style={{ fontFamily: 'var(--font-body)', fontSize: '0.82rem', color: 'var(--ink-muted)', display: 'block', marginBottom: '4px' }}>Email</label>
+              <label style={{ fontFamily: 'var(--font-body)', fontSize: '0.82rem', color: 'var(--ink-muted)', display: 'block', marginBottom: '4px' }}>{t('auth.email')}</label>
               <input style={{ ...inputStyle, opacity: 0.6, cursor: 'not-allowed' }} type="email" value={user?.email || ''} disabled />
             </div>
 
             <hr style={{ border: 'none', borderTop: '1px solid var(--border)', margin: '0.25rem 0' }} />
-            <p style={{ fontFamily: 'var(--font-body)', fontSize: '0.82rem', color: 'var(--ink-muted)', margin: 0 }}>Parolni o'zgartirish (ixtiyoriy)</p>
+            <p style={{ fontFamily: 'var(--font-body)', fontSize: '0.82rem', color: 'var(--ink-muted)', margin: 0 }}>{t('profile.changePasswordOptional')}</p>
 
             <div>
-              <label style={{ fontFamily: 'var(--font-body)', fontSize: '0.82rem', color: 'var(--ink-muted)', display: 'block', marginBottom: '4px' }}>Joriy parol</label>
-              <input style={inputStyle} type="password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} placeholder="Hozirgi parol" />
+              <label style={{ fontFamily: 'var(--font-body)', fontSize: '0.82rem', color: 'var(--ink-muted)', display: 'block', marginBottom: '4px' }}>{t('profile.currentPassword')}</label>
+              <input style={inputStyle} type="password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} placeholder={t('profile.currentPasswordPlaceholder')} />
             </div>
             <div>
-              <label style={{ fontFamily: 'var(--font-body)', fontSize: '0.82rem', color: 'var(--ink-muted)', display: 'block', marginBottom: '4px' }}>Yangi parol</label>
-              <input style={inputStyle} type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} placeholder="Kamida 6 ta belgi" minLength={newPassword ? 6 : undefined} />
+              <label style={{ fontFamily: 'var(--font-body)', fontSize: '0.82rem', color: 'var(--ink-muted)', display: 'block', marginBottom: '4px' }}>{t('profile.newPassword')}</label>
+              <input style={inputStyle} type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} placeholder={t('profile.newPasswordPlaceholder')} minLength={newPassword ? 6 : undefined} />
             </div>
 
             {message && (
@@ -111,11 +113,11 @@ function Profile({ user, setUser }) {
             )}
 
             <button type="submit" disabled={saving} style={{ fontFamily: 'var(--font-body)', background: 'var(--forest)', color: 'white', border: 'none', padding: '12px', borderRadius: '8px', cursor: saving ? 'not-allowed' : 'pointer', fontSize: '0.95rem', fontWeight: 500, opacity: saving ? 0.7 : 1, marginTop: '0.25rem' }}>
-              {saving ? 'Saqlanmoqda...' : 'Saqlash'}
+              {saving ? t('common.saving') : t('common.save')}
             </button>
           </form>
         </div>
-        <BackButton to="/" label="Bosh sahifaga qaytish" />
+        <BackButton to="/" label={t('common.backHome')} />
       </div>
     </div>
   );

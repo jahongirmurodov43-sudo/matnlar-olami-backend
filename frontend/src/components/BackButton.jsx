@@ -1,7 +1,9 @@
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 function BackButton({ to, label }) {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const handleClick = () => {
     if (to) navigate(to);
@@ -27,7 +29,7 @@ function BackButton({ to, label }) {
         marginBottom: '1rem',
       }}
     >
-      ← {label || 'Orqaga'}
+      ← {label || t('common.back')}
     </button>
   );
 }

@@ -2,13 +2,16 @@ import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Play, Pause, Printer, ArrowLeft } from 'lucide-react';
 import axios from 'axios';
+import { useTranslation } from 'react-i18next';
 import { useFavorites } from '../hooks/useFavorites';
 import { useProgress } from '../hooks/useProgress';
 import { useStreak } from '../hooks/useStreak';
 import { useNotes } from '../hooks/useNotes';
+import { LANGUAGES, languageMeta } from '../i18n';
 
 function TextPage({ user }) {
-  const lang = 'uz';
+  // Bu faylda `t` o'qish rejimi mavzusi uchun band, shuning uchun tarjima funksiyasi `tr`
+  const { t: tr } = useTranslation();
   const { grade, quarter, id } = useParams();
   const navigate = useNavigate();
   const [text, setText] = useState(null);
@@ -73,7 +76,7 @@ function TextPage({ user }) {
       return;
     }
     const utterance = new SpeechSynthesisUtterance(text.content);
-    utterance.lang = lang === 'uz' ? 'uz-UZ' : 'ru-RU';
+    utterance.lang = languageMeta(text.language).speech;
     utterance.onerror = () => setIsPlaying(false);
     utterance.onend = () => setIsPlaying(false);
     speechSynthesis.speak(utterance);
@@ -86,6 +89,7 @@ function TextPage({ user }) {
       content: text.content,
       grade: text.grade,
       quarter: text.quarter,
+      language: text.language || 'uz',
       audioUrl: text.audioUrl || '',
       questions: text.questions?.length > 0 ? text.questions : [{ question: '', answer: '' }],
     });
@@ -96,7 +100,7 @@ function TextPage({ user }) {
     const file = e.target.files[0];
     if (!file) return;
     if (file.size > 8 * 1024 * 1024) {
-      alert('Fayl hajmi 8 MB dan oshmasligi kerak. Kattaroq faylni Google Drive yoki boshqa xostingga yuklang va URL ni joylashtiring.');
+      alert(tr('text.audioTooBig'));
       return;
     }
     const reader = new FileReader();
@@ -115,7 +119,7 @@ function TextPage({ user }) {
       setText(res.data);
       setEditing(false);
     } catch (err) {
-      alert('Xatolik: ' + (err.response?.data?.message || err.message));
+      alert(tr('common.errorPrefix', { message: err.response?.data?.message || err.message }));
     } finally {
       setSaving(false);
     }
@@ -131,7 +135,7 @@ function TextPage({ user }) {
   const removeQuestion = (index) => setEditForm({ ...editForm, questions: editForm.questions.filter((_, i) => i !== index) });
 
   const handleDelete = async () => {
-    if (!confirm('Matnni o\'chirishni tasdiqlaysizmi?')) return;
+    if (!confirm(tr('text.confirmDelete'))) return;
     const token = localStorage.getItem('token');
     await axios.delete(`${API_BASE_URL}/api/texts/${id}`, {
       headers: { Authorization: `Bearer ${token}` }
@@ -143,47 +147,56 @@ function TextPage({ user }) {
 
   if (loading) return (
     <div style={{ textAlign: 'center', padding: '5rem', fontFamily: 'var(--font-body)', color: 'var(--ink-muted)' }}>
-      Yuklanmoqda...
+      {tr('common.loading')}
     </div>
   );
 
   if (!text) return (
     <div style={{ textAlign: 'center', padding: '5rem', fontFamily: 'var(--font-body)', color: 'var(--ink-muted)' }}>
-      Matn topilmadi.
+      {tr('text.notFound')}
     </div>
   );
 
   if (editing && editForm) return (
     <div style={{ minHeight: '100vh', padding: '2rem 1.5rem' }}>
       <div className="container" style={{ maxWidth: '720px' }}>
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', marginBottom: '2rem' }}>Matnni tahrirlash</h1>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', marginBottom: '2rem' }}>{tr('text.editTitle')}</h1>
         <form onSubmit={handleEditSave} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <input
             type="text"
-            placeholder="Sarlavha"
+            placeholder={tr('text.titlePlaceholder')}
             value={editForm.title}
             onChange={e => setEditForm({ ...editForm, title: e.target.value })}
             required
             style={{ fontFamily: 'var(--font-body)', padding: '12px 16px', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '1rem', background: 'var(--paper-light)' }}
           />
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
             <select
               value={editForm.grade}
               onChange={e => setEditForm({ ...editForm, grade: Number(e.target.value) })}
               style={{ fontFamily: 'var(--font-body)', padding: '12px 16px', border: '1px solid var(--border)', borderRadius: '8px', background: 'var(--paper-light)' }}
             >
-              {[1,2,3,4].map(g => <option key={g} value={g}>{g}-sinf</option>)}
+              {[1,2,3,4].map(g => <option key={g} value={g}>{tr('common.grade', { n: g })}</option>)}
             </select>
             <select
               value={editForm.quarter}
               onChange={e => setEditForm({ ...editForm, quarter: Number(e.target.value) })}
               style={{ fontFamily: 'var(--font-body)', padding: '12px 16px', border: '1px solid var(--border)', borderRadius: '8px', background: 'var(--paper-light)' }}
             >
-              {[1,2,3,4].map(q => <option key={q} value={q}>{q}-chorak</option>)}
+              {[1,2,3,4].map(q => <option key={q} value={q}>{tr('common.quarter', { n: q })}</option>)}
+            </select>
+            <select
+              value={editForm.language}
+              onChange={e => setEditForm({ ...editForm, language: e.target.value })}
+              title={tr('text.language')}
+              aria-label={tr('text.language')}
+              style={{ fontFamily: 'var(--font-body)', padding: '12px 16px', border: '1px solid var(--border)', borderRadius: '8px', background: 'var(--paper-light)' }}
+            >
+              {LANGUAGES.map(l => <option key={l.code} value={l.code}>{l.label}</option>)}
             </select>
           </div>
           <textarea
-            placeholder="Matn mazmuni..."
+            placeholder={tr('text.contentPlaceholder')}
             value={editForm.content}
             onChange={e => setEditForm({ ...editForm, content: e.target.value })}
             required
@@ -194,26 +207,26 @@ function TextPage({ user }) {
           {/* Audio section */}
           <div style={{ border: '1px solid var(--border)', borderRadius: '10px', padding: '1.25rem', background: 'var(--paper-light)' }}>
             <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.05rem', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              🔊 Audio fayl
+              {tr('text.audioTitle')}
             </h3>
 
             {/* Current audio preview */}
             {editForm.audioUrl && (
               <div style={{ marginBottom: '1rem' }}>
-                <p style={{ fontFamily: 'var(--font-body)', fontSize: '0.8rem', color: 'var(--ink-muted)', marginBottom: '0.5rem' }}>Hozirgi audio:</p>
+                <p style={{ fontFamily: 'var(--font-body)', fontSize: '0.8rem', color: 'var(--ink-muted)', marginBottom: '0.5rem' }}>{tr('text.currentAudio')}</p>
                 <audio controls src={editForm.audioUrl} style={{ width: '100%', borderRadius: '6px' }} />
                 <button
                   type="button"
                   onClick={() => setEditForm(f => ({ ...f, audioUrl: '' }))}
                   style={{ marginTop: '0.5rem', fontFamily: 'var(--font-body)', background: 'none', border: '1px solid #e8b4b4', color: '#c0392b', padding: '5px 14px', borderRadius: '6px', cursor: 'pointer', fontSize: '0.8rem' }}
-                >✕ Audioni o'chirish</button>
+                >{tr('text.removeAudio')}</button>
               </div>
             )}
 
             {/* Upload file */}
             <div style={{ marginBottom: '0.75rem' }}>
               <label style={{ fontFamily: 'var(--font-body)', fontSize: '0.82rem', color: 'var(--ink-soft)', display: 'block', marginBottom: '0.4rem', fontWeight: 500 }}>
-                📁 Fayl yuklash (MP3, WAV — max 8 MB)
+                {tr('text.uploadAudio')}
               </label>
               <input
                 type="file"
@@ -226,7 +239,7 @@ function TextPage({ user }) {
             {/* Or paste URL */}
             <div>
               <label style={{ fontFamily: 'var(--font-body)', fontSize: '0.82rem', color: 'var(--ink-soft)', display: 'block', marginBottom: '0.4rem', fontWeight: 500 }}>
-                🔗 Yoki URL joylashtiring (Google Drive, Dropbox…)
+                {tr('text.audioUrl')}
               </label>
               <input
                 type="url"
@@ -236,17 +249,17 @@ function TextPage({ user }) {
                 style={{ fontFamily: 'var(--font-body)', padding: '10px 14px', border: '1px solid var(--border)', borderRadius: '7px', fontSize: '0.9rem', background: 'white', width: '100%', boxSizing: 'border-box', outline: 'none' }}
               />
               <p style={{ fontFamily: 'var(--font-body)', fontSize: '0.75rem', color: 'var(--ink-muted)', marginTop: '0.4rem' }}>
-                Google Drive: faylni "Hammaga ochiq" qiling → "Ulashish" → to'g'ridan-to'g'ri link oling
+                {tr('text.audioUrlHint')}
               </p>
             </div>
           </div>
 
-          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.1rem', marginBottom: '0.25rem' }}>Savollar</h3>
+          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.1rem', marginBottom: '0.25rem' }}>{tr('text.questions')}</h3>
           {editForm.questions.map((q, i) => (
             <div key={i} style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start' }}>
               <input
                 type="text"
-                placeholder={`${i + 1}-savol`}
+                placeholder={tr('text.questionN', { n: i + 1 })}
                 value={q.question}
                 onChange={e => updateQuestion(i, 'question', e.target.value)}
                 style={{ flex: 1, fontFamily: 'var(--font-body)', padding: '10px 14px', border: '1px solid var(--border)', borderRadius: '8px', background: 'var(--paper-light)' }}
@@ -262,19 +275,19 @@ function TextPage({ user }) {
             type="button"
             onClick={addQuestion}
             style={{ alignSelf: 'flex-start', fontFamily: 'var(--font-body)', background: 'none', border: '1px solid var(--border)', padding: '8px 16px', borderRadius: '8px', cursor: 'pointer', fontSize: '0.85rem', color: 'var(--ink-soft)' }}
-          >+ Savol qo'shish</button>
+          >{tr('text.addQuestion')}</button>
 
           <div style={{ display: 'flex', gap: '1rem', marginTop: '0.5rem' }}>
             <button
               type="submit"
               disabled={saving}
               style={{ flex: 1, fontFamily: 'var(--font-body)', background: 'var(--forest)', color: 'white', border: 'none', padding: '12px', borderRadius: '8px', cursor: saving ? 'not-allowed' : 'pointer', fontSize: '1rem', fontWeight: 500, opacity: saving ? 0.7 : 1 }}
-            >{saving ? 'Saqlanmoqda...' : 'Saqlash'}</button>
+            >{saving ? tr('common.saving') : tr('common.save')}</button>
             <button
               type="button"
               onClick={() => setEditing(false)}
               style={{ fontFamily: 'var(--font-body)', background: 'none', border: '1px solid var(--border)', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', color: 'var(--ink-soft)' }}
-            >Bekor qilish</button>
+            >{tr('common.cancel')}</button>
           </div>
         </form>
       </div>
@@ -307,7 +320,7 @@ function TextPage({ user }) {
         }}>
           {/* Exit */}
           <button onClick={() => setReadingMode(false)} style={{ fontFamily: 'var(--font-body)', background: 'none', border: `1px solid ${t.border}`, color: t.text, padding: '6px 14px', borderRadius: '7px', cursor: 'pointer', fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: '5px' }}>
-            ← Chiqish
+            ← {tr('text.exit')}
           </button>
 
           <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.9rem', fontWeight: 600, color: t.text, flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -315,7 +328,7 @@ function TextPage({ user }) {
           </span>
 
           <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.75rem', color: t.text, opacity: 0.55 }}>
-            ~{mins} daqiqa · {scrollPct}%
+            {tr('common.minutes', { count: mins })} · {scrollPct}%
           </span>
 
           {/* Font size */}
@@ -348,7 +361,7 @@ function TextPage({ user }) {
         <div style={{ maxWidth: '660px', margin: '0 auto', padding: '3rem 2rem 6rem' }}>
           {/* Meta */}
           <p style={{ fontFamily: 'var(--font-body)', fontSize: '0.78rem', color: t.text, opacity: 0.45, textAlign: 'center', marginBottom: '0.5rem', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
-            {grade}-sinf · {quarter}-chorak
+            {tr('common.grade', { n: grade })} · {tr('common.quarter', { n: quarter })}
           </p>
 
           {/* Title */}
@@ -390,7 +403,7 @@ function TextPage({ user }) {
           <div style={{ textAlign: 'center', marginTop: '3rem', paddingTop: '2rem', borderTop: `1px solid ${t.border}` }}>
             <button onClick={() => setReadingMode(false)}
               style={{ fontFamily: 'var(--font-body)', background: '#2d5a27', color: 'white', border: 'none', padding: '12px 36px', borderRadius: '8px', cursor: 'pointer', fontSize: '1rem', fontWeight: 500 }}>
-              ✓ O'qib bo'ldim
+              {tr('text.doneReading')}
             </button>
           </div>
         </div>
@@ -404,11 +417,11 @@ function TextPage({ user }) {
 
         {/* Breadcrumb */}
         <nav style={{ fontFamily: 'var(--font-body)', fontSize: '0.82rem', color: 'var(--ink-muted)', marginBottom: '1.5rem', display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-          <Link to="/" style={{ color: 'var(--ink-muted)', textDecoration: 'none' }}>Bosh sahifa</Link>
+          <Link to="/" style={{ color: 'var(--ink-muted)', textDecoration: 'none' }}>{tr('common.home')}</Link>
           <span>/</span>
-          <Link to={`/sinf/${grade}`} style={{ color: 'var(--ink-muted)', textDecoration: 'none' }}>{grade}-sinf</Link>
+          <Link to={`/sinf/${grade}`} style={{ color: 'var(--ink-muted)', textDecoration: 'none' }}>{tr('common.grade', { n: grade })}</Link>
           <span>/</span>
-          <span>{quarter}-chorak</span>
+          <span>{tr('common.quarter', { n: quarter })}</span>
           <span>/</span>
           <span>{text.title}</span>
         </nav>
@@ -416,33 +429,33 @@ function TextPage({ user }) {
         {/* Action bar */}
         <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '2.5rem', flexWrap: 'wrap' }}>
           <button onClick={handlePrint} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontFamily: 'var(--font-body)', background: 'none', border: '1px solid var(--border)', padding: '8px 16px', borderRadius: '7px', cursor: 'pointer', fontSize: '0.85rem', color: 'var(--ink-soft)' }}>
-            <Printer size={15} /> Chop etish
+            <Printer size={15} /> {tr('text.print')}
           </button>
           <div style={{ display: 'flex', border: '1px solid var(--border)', borderRadius: '7px', overflow: 'hidden' }}>
-            <button onClick={() => setFontSize(s => Math.max(0.85, s - 0.1))} style={{ fontFamily: 'var(--font-body)', background: 'none', border: 'none', padding: '8px 12px', cursor: 'pointer', fontSize: '0.9rem', color: 'var(--ink-soft)', borderRight: '1px solid var(--border)' }} title="Kichikroq">A−</button>
-            <button onClick={() => setFontSize(1.08)} style={{ fontFamily: 'var(--font-body)', background: 'none', border: 'none', padding: '8px 10px', cursor: 'pointer', fontSize: '0.75rem', color: 'var(--ink-muted)', borderRight: '1px solid var(--border)' }} title="Asl o'lcham">↺</button>
-            <button onClick={() => setFontSize(s => Math.min(1.6, s + 0.1))} style={{ fontFamily: 'var(--font-body)', background: 'none', border: 'none', padding: '8px 12px', cursor: 'pointer', fontSize: '0.9rem', color: 'var(--ink-soft)' }} title="Kattalroq">A+</button>
+            <button onClick={() => setFontSize(s => Math.max(0.85, s - 0.1))} style={{ fontFamily: 'var(--font-body)', background: 'none', border: 'none', padding: '8px 12px', cursor: 'pointer', fontSize: '0.9rem', color: 'var(--ink-soft)', borderRight: '1px solid var(--border)' }} title={tr('text.smaller')}>A−</button>
+            <button onClick={() => setFontSize(1.08)} style={{ fontFamily: 'var(--font-body)', background: 'none', border: 'none', padding: '8px 10px', cursor: 'pointer', fontSize: '0.75rem', color: 'var(--ink-muted)', borderRight: '1px solid var(--border)' }} title={tr('text.originalSize')}>↺</button>
+            <button onClick={() => setFontSize(s => Math.min(1.6, s + 0.1))} style={{ fontFamily: 'var(--font-body)', background: 'none', border: 'none', padding: '8px 12px', cursor: 'pointer', fontSize: '0.9rem', color: 'var(--ink-soft)' }} title={tr('text.larger')}>A+</button>
           </div>
           <button
             onClick={() => toggleFavorite(text)}
             style={{ display: 'flex', alignItems: 'center', gap: '6px', fontFamily: 'var(--font-body)', background: 'none', border: `1px solid ${isFavorite(id) ? '#e8b4b4' : 'var(--border)'}`, padding: '8px 16px', borderRadius: '7px', cursor: 'pointer', fontSize: '0.85rem', color: isFavorite(id) ? '#c0392b' : 'var(--ink-soft)' }}
           >
-            {isFavorite(id) ? '♥' : '♡'} {isFavorite(id) ? 'Sevimli' : 'Sevimliga qo\'shish'}
+            {isFavorite(id) ? '♥' : '♡'} {isFavorite(id) ? tr('text.favorite') : tr('text.addFavorite')}
           </button>
           <button
             onClick={() => { setScrollPct(0); setReadingMode(true); }}
             style={{ display: 'flex', alignItems: 'center', gap: '6px', fontFamily: 'var(--font-body)', background: 'var(--forest)', color: 'white', border: 'none', padding: '8px 16px', borderRadius: '7px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 500 }}
-            title="O'qish rejimi"
+            title={tr('text.readingMode')}
           >
-            📖 O'qish rejimi
+            📖 {tr('text.readingMode')}
           </button>
           {user?.role === 'admin' && (
             <>
               <button onClick={startEditing} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontFamily: 'var(--font-body)', background: 'none', border: '1px solid var(--border)', padding: '8px 16px', borderRadius: '7px', cursor: 'pointer', fontSize: '0.85rem', color: 'var(--ink-soft)' }}>
-                ✎ Tahrirlash
+                ✎ {tr('common.edit')}
               </button>
               <button onClick={handleDelete} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontFamily: 'var(--font-body)', background: 'none', border: '1px solid #e8b4b4', padding: '8px 16px', borderRadius: '7px', cursor: 'pointer', fontSize: '0.85rem', color: '#c0392b' }}>
-                ✕ O'chirish
+                ✕ {tr('common.delete')}
               </button>
             </>
           )}
@@ -451,9 +464,9 @@ function TextPage({ user }) {
         {/* Grade badge */}
         <div style={{ textAlign: 'center', marginBottom: '0.5rem' }}>
           <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.8rem', color: 'var(--ink-muted)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
-            {grade}-sinf ◆ {quarter}-chorak
-            {text.content && (() => { const mins = Math.ceil(text.content.split(/\s+/).length / 120); return ` ◆ ~${mins} daqiqa`; })()}
-            {text.difficulty && ` ◆ ${text.difficulty === 'easy' ? '🟢 Oson' : text.difficulty === 'hard' ? '🔴 Qiyin' : '🟡 O\'rta'}`}
+            {tr('common.grade', { n: grade })} ◆ {tr('common.quarter', { n: quarter })}
+            {text.content && ` ◆ ${tr('common.minutes', { count: Math.ceil(text.content.split(/\s+/).length / 120) })}`}
+            {text.difficulty && ` ◆ ${tr(`difficulty.${['easy', 'hard'].includes(text.difficulty) ? text.difficulty : 'medium'}`)}`}
           </span>
         </div>
 
@@ -478,7 +491,7 @@ function TextPage({ user }) {
               style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: isPlaying ? 'var(--forest-deep)' : 'var(--forest)', color: 'white', border: 'none', padding: '10px 24px', borderRadius: '50px', cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '0.9rem', fontWeight: 500 }}
             >
               {isPlaying ? <Pause size={16} /> : <Play size={16} />}
-              {isPlaying ? 'To\'xtatish' : 'Tinglash'}
+              {isPlaying ? tr('text.stop') : tr('text.listen')}
             </button>
           )}
         </div>
@@ -515,7 +528,7 @@ function TextPage({ user }) {
         {text.questions?.length > 0 && (
           <div style={{ marginTop: '3rem', padding: '2rem', background: 'var(--paper-light)', border: '1px solid var(--border)', borderRadius: '12px' }}>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.3rem', marginBottom: '1.25rem', color: 'var(--forest-deep)' }}>
-              Savollarga javob bering
+              {tr('text.answerQuestions')}
             </h2>
             <ol style={{ fontFamily: 'var(--font-body)', paddingLeft: '0', listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
               {text.questions.map((q, i) => {
@@ -561,7 +574,7 @@ function TextPage({ user }) {
                                 />
                                 <span style={{ fontFamily: 'var(--font-body)', fontWeight: 600, color: 'var(--forest-deep)', minWidth: '20px' }}>{letter}.</span>
                                 <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.95rem', color }}>{opt}</span>
-                                {result !== undefined && isCorrect && <span style={{ marginLeft: 'auto', fontSize: '0.82rem', color: '#27ae60', fontWeight: 600 }}>✓ To'g'ri</span>}
+                                {result !== undefined && isCorrect && <span style={{ marginLeft: 'auto', fontSize: '0.82rem', color: '#27ae60', fontWeight: 600 }}>{tr('text.correct')}</span>}
                               </label>
                             );
                           })}
@@ -574,13 +587,13 @@ function TextPage({ user }) {
                             }}
                             disabled={!userAnswer}
                             style={{ fontFamily: 'var(--font-body)', background: 'var(--forest)', color: 'white', border: 'none', padding: '8px 20px', borderRadius: '7px', cursor: userAnswer ? 'pointer' : 'not-allowed', fontSize: '0.85rem', fontWeight: 500, opacity: userAnswer ? 1 : 0.5 }}
-                          >Tekshirish</button>
+                          >{tr('text.check')}</button>
                         ) : result === true ? (
-                          <span style={{ fontFamily: 'var(--font-body)', color: '#27ae60', fontSize: '0.92rem', fontWeight: 600 }}>🎉 To'g'ri javob!</span>
+                          <span style={{ fontFamily: 'var(--font-body)', color: '#27ae60', fontSize: '0.92rem', fontWeight: 600 }}>{tr('text.correctAnswer')}</span>
                         ) : (
                           <div style={{ fontFamily: 'var(--font-body)', fontSize: '0.88rem', color: '#c0392b' }}>
-                            Noto'g'ri.
-                            {q.answer && <button onClick={() => setChecked(prev => { const n = {...prev}; delete n[i]; return n; })} style={{ marginLeft: '10px', fontFamily: 'var(--font-body)', background: 'none', border: '1px solid #e8b4b4', padding: '3px 10px', borderRadius: '5px', cursor: 'pointer', color: '#c0392b', fontSize: '0.82rem' }}>Qayta urinish</button>}
+                            {tr('text.wrong')}
+                            {q.answer && <button onClick={() => setChecked(prev => { const n = {...prev}; delete n[i]; return n; })} style={{ marginLeft: '10px', fontFamily: 'var(--font-body)', background: 'none', border: '1px solid #e8b4b4', padding: '3px 10px', borderRadius: '5px', cursor: 'pointer', color: '#c0392b', fontSize: '0.82rem' }}>{tr('text.tryAgain')}</button>}
                           </div>
                         )}
                       </div>
@@ -589,7 +602,7 @@ function TextPage({ user }) {
                       <div style={{ paddingLeft: '2.5rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                         <input
                           type="text"
-                          placeholder="Javobingizni yozing..."
+                          placeholder={tr('text.writeAnswer')}
                           value={userAnswer}
                           onChange={e => setAnswers(prev => ({ ...prev, [i]: e.target.value }))}
                           disabled={result === true}
@@ -603,13 +616,13 @@ function TextPage({ user }) {
                               setChecked(prev => ({ ...prev, [i]: correct }));
                             }}
                             style={{ fontFamily: 'var(--font-body)', background: 'var(--forest)', color: 'white', border: 'none', padding: '8px 16px', borderRadius: '7px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 500 }}
-                          >Tekshirish</button>
+                          >{tr('text.check')}</button>
                         ) : result === true ? (
-                          <span style={{ fontFamily: 'var(--font-body)', color: '#27ae60', fontSize: '0.9rem', alignSelf: 'center', fontWeight: 600 }}>🎉 To'g'ri!</span>
+                          <span style={{ fontFamily: 'var(--font-body)', color: '#27ae60', fontSize: '0.9rem', alignSelf: 'center', fontWeight: 600 }}>{tr('text.correctShort')}</span>
                         ) : null}
                         {result === false && (
                           <span style={{ fontFamily: 'var(--font-body)', color: '#c0392b', fontSize: '0.85rem', alignSelf: 'center' }}>
-                            Noto'g'ri. Qayta urinib ko'ring.
+                            {tr('text.wrongTryAgain')}
                           </span>
                         )}
                       </div>
@@ -624,15 +637,15 @@ function TextPage({ user }) {
         {/* Personal notes */}
         <div style={{ marginTop: '2.5rem', padding: '1.5rem', background: 'var(--paper-light)', border: '1px solid var(--border-soft)', borderRadius: '12px' }}>
           <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.1rem', color: 'var(--forest-deep)', marginBottom: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            📝 Shaxsiy qaydlar
+            {tr('text.notes')}
           </h3>
           <p style={{ fontFamily: 'var(--font-body)', fontSize: '0.82rem', color: 'var(--ink-muted)', marginBottom: '0.75rem' }}>
-            Bu qaydlar faqat siz uchun, qurilmangizda saqlanadi.
+            {tr('text.notesHint')}
           </p>
           <textarea
             value={noteText}
             onChange={e => { setNoteText(e.target.value); setNoteSaved(false); }}
-            placeholder="Bu matn haqida fikr, eslatma yoki savollaringizni yozing..."
+            placeholder={tr('text.notesPlaceholder')}
             rows={4}
             style={{ width: '100%', boxSizing: 'border-box', fontFamily: 'var(--font-body)', fontSize: '0.92rem', padding: '10px 14px', border: '1px solid var(--border)', borderRadius: '8px', background: 'var(--paper-dark)', color: 'var(--ink)', resize: 'vertical', lineHeight: 1.6, outline: 'none' }}
           />
@@ -641,18 +654,18 @@ function TextPage({ user }) {
               onClick={() => { saveNote(id, noteText); setNoteSaved(true); setTimeout(() => setNoteSaved(false), 2000); }}
               style={{ fontFamily: 'var(--font-body)', background: 'var(--forest)', color: 'white', border: 'none', padding: '8px 20px', borderRadius: '7px', cursor: 'pointer', fontSize: '0.88rem', fontWeight: 500 }}
             >
-              Saqlash
+              {tr('common.save')}
             </button>
             {noteText && (
               <button
                 onClick={() => { setNoteText(''); saveNote(id, ''); setNoteSaved(false); }}
                 style={{ fontFamily: 'var(--font-body)', background: 'none', border: '1px solid var(--border)', padding: '8px 16px', borderRadius: '7px', cursor: 'pointer', fontSize: '0.85rem', color: 'var(--ink-muted)' }}
               >
-                O'chirish
+                {tr('common.delete')}
               </button>
             )}
             {noteSaved && (
-              <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.85rem', color: '#27ae60', fontWeight: 500 }}>✓ Saqlandi</span>
+              <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.85rem', color: '#27ae60', fontWeight: 500 }}>✓ {tr('common.saved')}</span>
             )}
           </div>
         </div>
@@ -663,7 +676,7 @@ function TextPage({ user }) {
             onClick={() => { speechSynthesis.cancel(); navigate(`/sinf/${grade}`); }}
             style={{ display: 'flex', alignItems: 'center', gap: '6px', fontFamily: 'var(--font-body)', background: 'none', border: '1px solid var(--border)', padding: '8px 20px', borderRadius: '8px', cursor: 'pointer', color: 'var(--ink-soft)', fontSize: '0.9rem' }}
           >
-            <ArrowLeft size={15} /> {grade}-sinf sahifasiga qaytish
+            <ArrowLeft size={15} /> {tr('text.backToGrade', { n: grade })}
           </button>
         </div>
       </div>

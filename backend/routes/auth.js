@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 import nodemailer from 'nodemailer';
 import User from '../models/User.js';
+import { LANGUAGES } from '../models/Text.js';
 import { requireAuth } from '../middleware/auth.js';
 
 const router = express.Router();
@@ -11,6 +12,7 @@ const router = express.Router();
 // So'rovdan kelgan qiymatni faqat matn sifatida qabul qilamiz.
 // Aks holda {"$ne": null} kabi obyekt MongoDB so'roviga operator bo'lib tushadi (NoSQL injection).
 const asString = (v) => (typeof v === 'string' ? v : '');
+const asLanguage = (v) => (LANGUAGES.includes(v) ? v : undefined);
 
 router.post('/register', async (req, res) => {
   try {
@@ -22,7 +24,7 @@ router.post('/register', async (req, res) => {
     // Only allow student or teacher at registration — admin must be set by existing admin
     const safeRole = role === 'teacher' ? 'teacher' : 'student';
     const hashed = await bcrypt.hash(password, 10);
-    const user = new User({ name, email, password: hashed, role: safeRole });
+    const user = new User({ name, email, password: hashed, role: safeRole, language: asLanguage(req.body.language) });
     await user.save();
     res.status(201).json({ message: 'User registered successfully' });
   } catch (err) {
@@ -75,6 +77,8 @@ router.put('/profile', requireAuth, async (req, res) => {
     if (!user) return res.status(404).json({ message: 'User not found' });
 
     if (name) user.name = name;
+    const language = asLanguage(req.body.language);
+    if (language) user.language = language;
 
     if (newPassword) {
       if (!currentPassword) return res.status(400).json({ message: 'Joriy parol kiritilmadi' });
@@ -84,7 +88,7 @@ router.put('/profile', requireAuth, async (req, res) => {
     }
 
     await user.save();
-    res.json({ user: { name: user.name, role: user.role } });
+    res.json({ user: { name: user.name, role: user.role, language: user.language } });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
