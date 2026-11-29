@@ -10,7 +10,8 @@ import kaa from './locales/kaa.json';
 // speech — brauzerning ovozli o'qish (SpeechSynthesis) tili;
 // qoraqalpoq ovozi brauzerlarda yo'q, shuning uchun o'zbekcha ovoz ishlatiladi.
 export const LANGUAGES = [
-  { code: 'uz',  label: "O'zbekcha",     short: 'UZ', speech: 'uz-UZ', date: 'uz-UZ' },
+  // O'zbekcha interfeys 2021-yilgi yangi lotin alifbosi loyihasida (ş, ç, ō, ḡ)
+  { code: 'uz',  label: 'Ōzbekça',       short: 'UZ', speech: 'uz-UZ', date: 'uz-UZ' },
   { code: 'ru',  label: 'Русский',       short: 'RU', speech: 'ru-RU', date: 'ru-RU' },
   { code: 'en',  label: 'English',       short: 'EN', speech: 'en-US', date: 'en-GB' },
   { code: 'kaa', label: 'Qaraqalpaqsha', short: 'QQ', speech: 'uz-UZ', date: 'uz-UZ' },

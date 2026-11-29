@@ -64,7 +64,8 @@ function LanguageSwitcher({ variant = 'compact' }) {
       onChange={e => change(e.target.value)}
       aria-label={t('nav.language')}
       title={t('nav.language')}
-      style={{ fontFamily: 'var(--font-body)', fontSize: '0.85rem', padding: '5px 8px', border: '1px solid var(--border)', borderRadius: '6px', background: 'var(--paper-light)', color: 'var(--ink)', cursor: 'pointer' }}
+      // App.css barcha select'larga width:100% beradi — navbarda o'z kengligida qolsin
+      style={{ width: 'auto', flexShrink: 0, fontFamily: 'var(--font-body)', fontSize: '0.85rem', padding: '5px 8px', border: '1px solid var(--border)', borderRadius: '6px', background: 'var(--paper-light)', color: 'var(--ink)', cursor: 'pointer' }}
     >
       {LANGUAGES.map(l => (
         <option key={l.code} value={l.code}>{l.short} · {l.label}</option>
