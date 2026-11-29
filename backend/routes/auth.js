@@ -8,9 +8,17 @@ import { requireAuth } from '../middleware/auth.js';
 
 const router = express.Router();
 
+// So'rovdan kelgan qiymatni faqat matn sifatida qabul qilamiz.
+// Aks holda {"$ne": null} kabi obyekt MongoDB so'roviga operator bo'lib tushadi (NoSQL injection).
+const asString = (v) => (typeof v === 'string' ? v : '');
+
 router.post('/register', async (req, res) => {
   try {
-    const { name, email, password, role } = req.body;
+    const name = asString(req.body.name);
+    const email = asString(req.body.email);
+    const password = asString(req.body.password);
+    const { role } = req.body;
+    if (!email || !password) return res.status(400).json({ message: 'Email va parol talab qilinadi' });
     // Only allow student or teacher at registration — admin must be set by existing admin
     const safeRole = role === 'teacher' ? 'teacher' : 'student';
     const hashed = await bcrypt.hash(password, 10);
@@ -24,7 +32,9 @@ router.post('/register', async (req, res) => {
 
 router.post('/login', async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const email = asString(req.body.email);
+    const password = asString(req.body.password);
+    if (!email || !password) return res.status(400).json({ message: 'Email va parol talab qilinadi' });
     const user = await User.findOne({ email });
     if (!user || !(await bcrypt.compare(password, user.password))) {
       return res.status(401).json({ message: 'Invalid credentials' });
@@ -58,7 +68,9 @@ router.get('/me', requireAuth, async (req, res) => {
 
 router.put('/profile', requireAuth, async (req, res) => {
   try {
-    const { name, currentPassword, newPassword } = req.body;
+    const name = asString(req.body.name);
+    const currentPassword = asString(req.body.currentPassword);
+    const newPassword = asString(req.body.newPassword);
     const user = await User.findById(req.user.id);
     if (!user) return res.status(404).json({ message: 'User not found' });
 
@@ -81,8 +93,8 @@ router.put('/profile', requireAuth, async (req, res) => {
 // Forgot password — sends reset email
 router.post('/forgot-password', async (req, res) => {
   try {
-    const { email } = req.body;
-    const user = await User.findOne({ email });
+    const email = asString(req.body.email);
+    const user = email ? await User.findOne({ email }) : null;
     // Always return 200 to prevent email enumeration
     if (!user) return res.json({ message: 'Agar email mavjud bo\'lsa, xabar yuboriladi.' });
 
@@ -122,7 +134,8 @@ router.post('/forgot-password', async (req, res) => {
 // Reset password — verifies token and sets new password
 router.post('/reset-password', async (req, res) => {
   try {
-    const { token, password } = req.body;
+    const token = asString(req.body.token);
+    const password = asString(req.body.password);
     if (!token || !password) return res.status(400).json({ message: 'Token va yangi parol talab qilinadi' });
 
     const user = await User.findOne({ resetToken: token, resetTokenExpiry: { $gt: new Date() } });

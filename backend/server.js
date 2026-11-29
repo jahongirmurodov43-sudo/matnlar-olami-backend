@@ -35,9 +35,34 @@ app.use(express.json({ limit: '15mb' }));
 app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 
 // MongoDB Connection
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log('✅ MongoDB Connected'))
-  .catch(err => console.error('MongoDB Error:', err));
+// Birinchi ulanish muvaffaqiyatsiz bo'lsa (masalan, Atlas klasteri pauzada bo'lsa),
+// mongoose o'zi qayta urinmaydi — shuning uchun ulanguncha qayta urinamiz.
+// Ulangandan keyingi uzilishlarni esa driver o'zi tiklaydi.
+const MONGO_RETRY_MS = 10_000;
+
+async function connectWithRetry() {
+  try {
+    await mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 10_000 });
+    console.log('✅ MongoDB Connected');
+  } catch (err) {
+    console.error(`MongoDB ulanmadi (${err.message}). ${MONGO_RETRY_MS / 1000}s dan keyin qayta urinish...`);
+    setTimeout(connectWithRetry, MONGO_RETRY_MS);
+  }
+}
+
+mongoose.connection.on('disconnected', () => console.warn('⚠️ MongoDB uzildi'));
+mongoose.connection.on('reconnected', () => console.log('✅ MongoDB qayta ulandi'));
+connectWithRetry();
+
+// Health check — Render yoki monitoring xizmati uchun
+app.get('/health', (req, res) => {
+  const dbOk = mongoose.connection.readyState === 1;
+  res.status(dbOk ? 200 : 503).json({
+    status: dbOk ? 'ok' : 'degraded',
+    db: dbOk ? 'connected' : 'disconnected',
+    uptime: Math.round(process.uptime()),
+  });
+});
 
 // Routes
 app.use('/api/auth', (await import('./routes/auth.js')).default);

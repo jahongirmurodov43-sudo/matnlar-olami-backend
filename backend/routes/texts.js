@@ -4,17 +4,28 @@ import { requireAuth, requireAdmin } from '../middleware/auth.js';
 
 const router = express.Router();
 
+const asString = (v) => (typeof v === 'string' ? v : '');
+// Qidiruv matnidagi maxsus belgilarni (. * + ? ( ) [ ] va h.k.) oddiy belgi qilamiz,
+// shunda foydalanuvchi og'ir regex yuborib serverni qotira olmaydi.
+const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const MAX_SEARCH_LENGTH = 100;
+
 router.get('/', async (req, res) => {
   try {
-    const { grade, quarter, language, search } = req.query;
+    const { grade, quarter } = req.query;
+    const language = asString(req.query.language);
+    const search = asString(req.query.search).trim().slice(0, MAX_SEARCH_LENGTH);
     const filter = {};
     if (language) filter.language = language;
     if (grade) filter.grade = Number(grade);
     if (quarter) filter.quarter = Number(quarter);
-    if (search) filter.$or = [
-      { title: { $regex: search, $options: 'i' } },
-      { content: { $regex: search, $options: 'i' } },
-    ];
+    if (search) {
+      const pattern = escapeRegex(search);
+      filter.$or = [
+        { title: { $regex: pattern, $options: 'i' } },
+        { content: { $regex: pattern, $options: 'i' } },
+      ];
+    }
 
     // Exclude audioUrl from list — it can be large (base64) and slows down page loads
     const texts = await Text.find(filter).select('-audioUrl').sort({ createdAt: -1 });
