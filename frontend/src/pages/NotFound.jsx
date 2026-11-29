@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 function NotFound() {
+  const { t } = useTranslation();
   return (
     <div style={{ minHeight: '70vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '3rem 1.5rem' }}>
       <div style={{ textAlign: 'center', maxWidth: '480px' }}>
@@ -9,16 +11,16 @@ function NotFound() {
           404
         </h1>
         <p style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', color: 'var(--ink-soft)', marginBottom: '1rem' }}>
-          Sahifa topilmadi
+          {t('notFound.title')}
         </p>
         <p style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-muted)', lineHeight: 1.8, marginBottom: '2.5rem', fontSize: '0.95rem' }}>
-          Siz izlagan sahifa mavjud emas yoki o'chirilgan bo'lishi mumkin.
+          {t('notFound.text')}
         </p>
         <Link
           to="/"
           style={{ display: 'inline-block', background: 'var(--forest)', color: 'white', fontFamily: 'var(--font-body)', fontWeight: 600, padding: '13px 32px', borderRadius: '8px', textDecoration: 'none', fontSize: '1rem' }}
         >
-          ← Bosh sahifaga qaytish
+          ← {t('common.backHome')}
         </Link>
       </div>
     </div>

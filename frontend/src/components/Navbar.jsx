@@ -1,7 +1,10 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import LanguageSwitcher from './LanguageSwitcher';
 
 function Navbar({ user, setUser, darkMode, setDarkMode }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -34,10 +37,10 @@ function Navbar({ user, setUser, darkMode, setDarkMode }) {
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
             <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1rem', color: 'var(--forest-deep)' }}>
-              O'qish savodxonligi darslarida matn ustida ishlash
+              {t('app.title')}
             </span>
             <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.72rem', color: 'var(--forest)', fontStyle: 'italic' }}>
-              Boshlang'ich sinflar uchun
+              {t('app.subtitle')}
             </span>
           </div>
         </Link>
@@ -49,7 +52,7 @@ function Navbar({ user, setUser, darkMode, setDarkMode }) {
                 <input
                   autoFocus
                   type="text"
-                  placeholder="Qidirish..."
+                  placeholder={t('nav.searchPlaceholder')}
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                   onBlur={() => { if (!searchQuery) setSearchOpen(false); }}
@@ -59,39 +62,41 @@ function Navbar({ user, setUser, darkMode, setDarkMode }) {
                 <button type="button" onClick={() => { setSearchOpen(false); setSearchQuery(''); }} style={{ background: 'none', border: '1px solid var(--border)', borderRadius: '6px', padding: '6px 10px', cursor: 'pointer', color: 'var(--ink-muted)', fontSize: '0.85rem' }}>✕</button>
               </form>
             ) : (
-              <button onClick={() => setSearchOpen(true)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ink-soft)', fontSize: '1.1rem', padding: '4px', display: 'flex', alignItems: 'center' }} title="Qidirish">
+              <button onClick={() => setSearchOpen(true)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ink-soft)', fontSize: '1.1rem', padding: '4px', display: 'flex', alignItems: 'center' }} title={t('nav.search')}>
                 🔍
               </button>
             )
           )}
 
           {user && (
-            <Link to="/sevimlilar" style={{ fontFamily: 'var(--font-body)', color: 'var(--ink)', textDecoration: 'none', fontSize: '0.95rem' }} title="Sevimlilar">
+            <Link to="/sevimlilar" style={{ fontFamily: 'var(--font-body)', color: 'var(--ink)', textDecoration: 'none', fontSize: '0.95rem' }} title={t('nav.favorites')}>
               ♥
             </Link>
           )}
 
-          <button onClick={() => setDarkMode(d => !d)} title={darkMode ? 'Kunduzgi rejim' : 'Tungi rejim'} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.1rem', padding: '4px', color: 'var(--ink-soft)', display: 'flex', alignItems: 'center' }}>
+          <button onClick={() => setDarkMode(d => !d)} title={darkMode ? t('nav.lightMode') : t('nav.darkMode')} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.1rem', padding: '4px', color: 'var(--ink-soft)', display: 'flex', alignItems: 'center' }}>
             {darkMode ? '☀️' : '🌙'}
           </button>
 
+          <LanguageSwitcher />
+
           <Link to="/sozlamalar" style={{ fontFamily: 'var(--font-body)', color: 'var(--ink)', textDecoration: 'none', fontSize: '0.95rem' }}>
-            Sozlamalar
+            {t('nav.settings')}
           </Link>
 
           {user && (
-            <Link to="/sinflar" style={{ fontFamily: 'var(--font-body)', color: 'var(--ink)', textDecoration: 'none', fontSize: '0.95rem' }} title="Sinflar">
+            <Link to="/sinflar" style={{ fontFamily: 'var(--font-body)', color: 'var(--ink)', textDecoration: 'none', fontSize: '0.95rem' }} title={t('nav.classes')}>
               🏫
             </Link>
           )}
           {user && (
-            <Link to="/topshiriqlar" style={{ fontFamily: 'var(--font-body)', color: 'var(--ink)', textDecoration: 'none', fontSize: '0.95rem' }} title="Topshiriqlar">
+            <Link to="/topshiriqlar" style={{ fontFamily: 'var(--font-body)', color: 'var(--ink)', textDecoration: 'none', fontSize: '0.95rem' }} title={t('nav.assignments')}>
               📚
             </Link>
           )}
           {user?.role === 'admin' && (
             <Link to="/admin" style={{ fontFamily: 'var(--font-body)', color: 'var(--ink)', textDecoration: 'none', fontSize: '0.95rem' }}>
-              Admin
+              {t('nav.admin')}
             </Link>
           )}
 
@@ -104,7 +109,7 @@ function Navbar({ user, setUser, darkMode, setDarkMode }) {
                 onClick={() => setUser(null)}
                 style={{ fontFamily: 'var(--font-body)', background: 'none', border: '1px solid var(--border)', borderRadius: '6px', padding: '5px 12px', fontSize: '0.82rem', color: 'var(--ink-muted)', cursor: 'pointer' }}
               >
-                Chiqish
+                {t('nav.logout')}
               </button>
             </div>
           ) : (
@@ -118,7 +123,7 @@ function Navbar({ user, setUser, darkMode, setDarkMode }) {
               fontSize: '0.9rem',
               fontWeight: 500,
             }}>
-              Kirish
+              {t('nav.login')}
             </Link>
           )}
         </div>

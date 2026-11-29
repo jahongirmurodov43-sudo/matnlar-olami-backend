@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useProgress } from '../hooks/useProgress';
 import { useFavorites } from '../hooks/useFavorites';
 import { useStreak } from '../hooks/useStreak';
@@ -6,6 +7,7 @@ import { useBadges } from '../hooks/useBadges';
 import BackButton from '../components/BackButton';
 
 function Badges() {
+  const { t } = useTranslation();
   const { read } = useProgress();
   const { favorites } = useFavorites();
   const { streak } = useStreak();
@@ -16,14 +18,14 @@ function Badges() {
       <div className="container" style={{ maxWidth: '680px' }}>
 
         <nav style={{ fontFamily: 'var(--font-body)', fontSize: '0.85rem', color: 'var(--ink-muted)', marginBottom: '1.5rem' }}>
-          <Link to="/" style={{ color: 'var(--ink-muted)', textDecoration: 'none' }}>Bosh sahifa</Link>
+          <Link to="/" style={{ color: 'var(--ink-muted)', textDecoration: 'none' }}>{t('common.home')}</Link>
           <span style={{ margin: '0 0.5rem' }}>/</span>
-          <span>Yutuqlar</span>
+          <span>{t('badges.title')}</span>
         </nav>
 
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2.2rem', marginBottom: '0.5rem' }}>Yutuqlar</h1>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2.2rem', marginBottom: '0.5rem' }}>{t('badges.title')}</h1>
         <p style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-muted)', fontSize: '0.9rem', marginBottom: '2rem' }}>
-          {earned.length} / {all.length} ta yutuq qo'lga kiritildi
+          {t('badges.progress', { earned: earned.length, total: all.length })}
         </p>
 
         {/* Progress bar */}
@@ -40,14 +42,14 @@ function Badges() {
                   {badge.icon}
                 </div>
                 <div style={{ fontFamily: 'var(--font-display)', fontSize: '0.95rem', color: isEarned ? 'var(--forest-deep)' : 'var(--ink-muted)', marginBottom: '0.3rem', fontWeight: 600 }}>
-                  {badge.label}
+                  {t(`badges.${badge.id}.label`)}
                 </div>
                 <div style={{ fontFamily: 'var(--font-body)', fontSize: '0.78rem', color: 'var(--ink-muted)', lineHeight: 1.5 }}>
-                  {badge.desc}
+                  {t(`badges.${badge.id}.desc`)}
                 </div>
                 {isEarned && (
                   <div style={{ marginTop: '0.5rem', fontFamily: 'var(--font-body)', fontSize: '0.72rem', color: 'var(--forest)', fontWeight: 600 }}>
-                    ✓ Qo'lga kiritildi
+                    {t('badges.earned')}
                   </div>
                 )}
               </div>
@@ -55,7 +57,7 @@ function Badges() {
           })}
         </div>
 
-        <BackButton to="/" label="Bosh sahifaga qaytish" />
+        <BackButton to="/" label={t('common.backHome')} />
       </div>
     </div>
   );

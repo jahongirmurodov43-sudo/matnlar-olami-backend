@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
+import { useTranslation } from 'react-i18next';
 
 function ForgotPassword() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState('');
@@ -16,7 +18,7 @@ function ForgotPassword() {
       const res = await axios.post(`${API_BASE_URL}/api/auth/forgot-password`, { email });
       setMsg(res.data.message);
     } catch (error) {
-      setErr(error.response?.data?.message || 'Xatolik yuz berdi. Qayta urinib ko\'ring.');
+      setErr(error.response?.data?.message || t('common.errorRetry'));
     } finally {
       setLoading(false);
     }
@@ -27,16 +29,16 @@ function ForgotPassword() {
       <div style={{ width: '100%', maxWidth: '420px' }}>
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
           <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>🔑</div>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', marginBottom: '0.4rem' }}>Parolni unutdingizmi?</h1>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', marginBottom: '0.4rem' }}>{t('auth.forgotTitle')}</h1>
           <p style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-muted)', fontSize: '0.9rem' }}>
-            Email manzilingizni kiriting. Parolni tiklash havolasini yuboramiz.
+            {t('auth.forgotText')}
           </p>
         </div>
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <input
             type="email"
-            placeholder="Email manzilingiz"
+            placeholder={t('auth.yourEmail')}
             value={email}
             onChange={e => setEmail(e.target.value)}
             required
@@ -59,12 +61,12 @@ function ForgotPassword() {
             disabled={loading}
             style={{ fontFamily: 'var(--font-body)', background: 'var(--forest)', color: 'white', border: 'none', padding: '13px', borderRadius: '10px', cursor: loading ? 'not-allowed' : 'pointer', fontSize: '1rem', fontWeight: 600, opacity: loading ? 0.7 : 1, transition: 'opacity 0.2s' }}
           >
-            {loading ? 'Yuborilmoqda...' : 'Havola yuborish'}
+            {loading ? t('auth.sending') : t('auth.sendLink')}
           </button>
         </form>
 
         <p style={{ fontFamily: 'var(--font-body)', textAlign: 'center', marginTop: '1.5rem', fontSize: '0.9rem', color: 'var(--ink-muted)' }}>
-          <Link to="/login" style={{ color: 'var(--forest)', textDecoration: 'none', fontWeight: 500 }}>← Kirish sahifasiga qaytish</Link>
+          <Link to="/login" style={{ color: 'var(--forest)', textDecoration: 'none', fontWeight: 500 }}>← {t('auth.backToLogin')}</Link>
         </p>
       </div>
     </div>

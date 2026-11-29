@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { useTranslation } from 'react-i18next';
+import { saveLanguageToProfile } from '../components/LanguageSwitcher';
 
 function Login({ setUser }) {
+  const { t, i18n } = useTranslation();
   const [form, setForm] = useState({ email: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
@@ -17,10 +20,13 @@ function Login({ setUser }) {
     try {
       const res = await axios.post(`${API_BASE_URL}/api/auth/login`, form);
       localStorage.setItem('token', res.data.token);
-      setUser(res.data.user);
+      // Shu qurilmada tanlangan til ustun — profilga ham yozib qo'yamiz
+      const lng = i18n.resolvedLanguage;
+      if (res.data.user?.language !== lng) saveLanguageToProfile(lng);
+      setUser({ ...res.data.user, language: lng });
       navigate('/');
     } catch (err) {
-      setError(err.response?.data?.message || 'Email yoki parol noto\'g\'ri.');
+      setError(err.response?.data?.message || t('auth.loginError'));
     } finally {
       setLoading(false);
     }
@@ -31,15 +37,15 @@ function Login({ setUser }) {
       <div style={{ width: '100%', maxWidth: '420px' }}>
 
         <button onClick={() => navigate(-1)} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: 'var(--font-body)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ink-muted)', fontSize: '0.88rem', marginBottom: '1.5rem', padding: 0 }}>
-          ← Orqaga
+          ← {t('common.back')}
         </button>
 
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
           <div style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>📖</div>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', marginBottom: '0.4rem' }}>Kirish</h1>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', marginBottom: '0.4rem' }}>{t('auth.login')}</h1>
           <p style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-muted)', fontSize: '0.95rem' }}>
-            Boshlang'ich sinflar uchun
+            {t('app.subtitle')}
           </p>
         </div>
 
@@ -54,11 +60,11 @@ function Login({ setUser }) {
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
             <div>
               <label style={{ fontFamily: 'var(--font-body)', fontSize: '0.85rem', color: 'var(--ink-soft)', display: 'block', marginBottom: '0.4rem' }}>
-                Email
+                {t('auth.email')}
               </label>
               <input
                 type="email"
-                placeholder="misol@email.com"
+                placeholder={t('auth.emailPlaceholder')}
                 required
                 value={form.email}
                 onChange={e => setForm({ ...form, email: e.target.value })}
@@ -70,7 +76,7 @@ function Login({ setUser }) {
 
             <div>
               <label style={{ fontFamily: 'var(--font-body)', fontSize: '0.85rem', color: 'var(--ink-soft)', display: 'block', marginBottom: '0.4rem' }}>
-                Parol
+                {t('auth.password')}
               </label>
               <div style={{ position: 'relative' }}>
                 <input
@@ -99,21 +105,21 @@ function Login({ setUser }) {
               disabled={loading}
               style={{ width: '100%', padding: '13px', background: loading ? 'var(--ink-muted)' : 'var(--forest)', color: 'white', border: 'none', borderRadius: '8px', fontFamily: 'var(--font-body)', fontSize: '1rem', fontWeight: 600, cursor: loading ? 'not-allowed' : 'pointer', marginTop: '0.5rem', transition: 'background 0.2s' }}
             >
-              {loading ? 'Kirish...' : 'Kirish'}
+              {loading ? t('auth.loggingIn') : t('auth.login')}
             </button>
           </form>
 
           <div style={{ textAlign: 'center', marginTop: '1rem' }}>
             <Link to="/parolni-unutdim" style={{ fontFamily: 'var(--font-body)', fontSize: '0.85rem', color: 'var(--ink-muted)', textDecoration: 'none' }}>
-              Parolni unutdingizmi?
+              {t('auth.forgot')}
             </Link>
           </div>
         </div>
 
         <p style={{ textAlign: 'center', fontFamily: 'var(--font-body)', color: 'var(--ink-muted)', fontSize: '0.9rem', marginTop: '1.5rem' }}>
-          Akkount yo'qmi?{' '}
+          {t('auth.noAccount')}{' '}
           <Link to="/register" style={{ color: 'var(--forest)', fontWeight: 600, textDecoration: 'none' }}>
-            Ro'yxatdan o'tish
+            {t('auth.register')}
           </Link>
         </p>
       </div>

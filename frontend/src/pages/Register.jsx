@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { useTranslation } from 'react-i18next';
 
 function Register() {
+  const { t, i18n } = useTranslation();
   const [form, setForm] = useState({ name: '', email: '', password: '', role: 'student' });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
@@ -15,10 +17,10 @@ function Register() {
     setLoading(true);
     setError('');
     try {
-      await axios.post(`${API_BASE_URL}/api/auth/register`, form);
+      await axios.post(`${API_BASE_URL}/api/auth/register`, { ...form, language: i18n.resolvedLanguage });
       navigate('/login');
     } catch (err) {
-      setError(err.response?.data?.message || 'Ro\'yxatdan o\'tishda xatolik.');
+      setError(err.response?.data?.message || t('auth.registerError'));
     } finally {
       setLoading(false);
     }
@@ -47,14 +49,14 @@ function Register() {
       <div style={{ width: '100%', maxWidth: '420px' }}>
 
         <button onClick={() => navigate(-1)} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: 'var(--font-body)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ink-muted)', fontSize: '0.88rem', marginBottom: '1.5rem', padding: 0 }}>
-          ← Orqaga
+          ← {t('common.back')}
         </button>
 
         <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
           <div style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>📖</div>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', marginBottom: '0.4rem' }}>Ro'yxatdan o'tish</h1>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', marginBottom: '0.4rem' }}>{t('auth.register')}</h1>
           <p style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-muted)', fontSize: '0.95rem' }}>
-            Yangi hisob yaratish
+            {t('auth.registerSubtitle')}
           </p>
         </div>
 
@@ -66,11 +68,11 @@ function Register() {
           )}
 
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-            {field('Ism Familiya', 'text', 'name', 'Jahongir Murodov')}
-            {field('Email', 'email', 'email', 'misol@email.com')}
+            {field(t('auth.fullName'), 'text', 'name', t('auth.fullNamePlaceholder'))}
+            {field(t('auth.email'), 'email', 'email', t('auth.emailPlaceholder'))}
             <div>
               <label style={{ fontFamily: 'var(--font-body)', fontSize: '0.85rem', color: 'var(--ink-soft)', display: 'block', marginBottom: '0.4rem' }}>
-                Parol
+                {t('auth.password')}
               </label>
               <div style={{ position: 'relative' }}>
                 <input
@@ -97,12 +99,12 @@ function Register() {
             {/* Role selector */}
             <div>
               <label style={{ fontFamily: 'var(--font-body)', fontSize: '0.85rem', color: 'var(--ink-soft)', display: 'block', marginBottom: '0.6rem' }}>
-                Men kim sifatida ro'yxatdan o'taman?
+                {t('auth.roleQuestion')}
               </label>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
                 {[
-                  { value: 'student', icon: '🎓', title: 'O\'quvchi', desc: 'Matn o\'qiyman va topshiriq bajaraman' },
-                  { value: 'teacher', icon: '👩‍🏫', title: 'O\'qituvchi', desc: 'Sinf yarataman va topshiriq beraman' },
+                  { value: 'student', icon: '🎓', title: t('roles.student'), desc: t('auth.studentDesc') },
+                  { value: 'teacher', icon: '👩‍🏫', title: t('roles.teacher'), desc: t('auth.teacherDesc') },
                 ].map(r => (
                   <button
                     key={r.value}
@@ -131,15 +133,15 @@ function Register() {
               disabled={loading}
               style={{ width: '100%', padding: '13px', background: loading ? 'var(--ink-muted)' : 'var(--forest)', color: 'white', border: 'none', borderRadius: '8px', fontFamily: 'var(--font-body)', fontSize: '1rem', fontWeight: 600, cursor: loading ? 'not-allowed' : 'pointer', marginTop: '0.5rem', transition: 'background 0.2s' }}
             >
-              {loading ? 'Saqlanmoqda...' : `${form.role === 'teacher' ? '👩‍🏫' : '🎓'} Ro'yxatdan o'tish`}
+              {loading ? t('common.saving') : `${form.role === 'teacher' ? '👩‍🏫' : '🎓'} ${t('auth.register')}`}
             </button>
           </form>
         </div>
 
         <p style={{ textAlign: 'center', fontFamily: 'var(--font-body)', color: 'var(--ink-muted)', fontSize: '0.9rem', marginTop: '1.5rem' }}>
-          Allaqachon ro'yxatdanmisiz?{' '}
+          {t('auth.haveAccount')}{' '}
           <Link to="/login" style={{ color: 'var(--forest)', fontWeight: 600, textDecoration: 'none' }}>
-            Kirish
+            {t('auth.login')}
           </Link>
         </p>
       </div>

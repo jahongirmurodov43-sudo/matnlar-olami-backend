@@ -1,9 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
+import { useTranslation } from 'react-i18next';
 import BackButton from '../components/BackButton';
 
 function Search() {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.resolvedLanguage;
   const [searchParams, setSearchParams] = useSearchParams();
   const initialQuery = searchParams.get('q') || '';
   const [query, setQuery] = useState(initialQuery);
@@ -27,7 +30,7 @@ function Search() {
     setLoading(true);
     setSearched(true);
     try {
-      const res = await axios.get(`${API_BASE_URL}/api/texts?search=${encodeURIComponent(q)}`);
+      const res = await axios.get(`${API_BASE_URL}/api/texts`, { params: { search: q, language: lang } });
       setResults(res.data);
     } catch {
       setResults([]);
@@ -47,18 +50,18 @@ function Search() {
       <div className="container" style={{ maxWidth: '720px' }}>
 
         <nav style={{ fontFamily: 'var(--font-body)', fontSize: '0.85rem', color: 'var(--ink-muted)', marginBottom: '1.5rem' }}>
-          <Link to="/" style={{ color: 'var(--ink-muted)', textDecoration: 'none' }}>Bosh sahifa</Link>
+          <Link to="/" style={{ color: 'var(--ink-muted)', textDecoration: 'none' }}>{t('common.home')}</Link>
           <span style={{ margin: '0 0.5rem' }}>/</span>
-          <span>Qidiruv</span>
+          <span>{t('search.title')}</span>
         </nav>
 
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2.2rem', marginBottom: '1.5rem' }}>Qidiruv</h1>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2.2rem', marginBottom: '1.5rem' }}>{t('search.title')}</h1>
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', gap: '0.75rem', marginBottom: '2rem' }}>
           <input
             ref={inputRef}
             type="text"
-            placeholder="Matn sarlavhasi yoki mazmuni..."
+            placeholder={t('search.placeholder')}
             value={query}
             onChange={e => setQuery(e.target.value)}
             style={{
@@ -87,13 +90,13 @@ function Search() {
               fontWeight: 500,
             }}
           >
-            Qidirish
+            {t('search.button')}
           </button>
         </form>
 
         {loading && (
           <p style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-muted)', textAlign: 'center', padding: '2rem 0' }}>
-            Qidirilmoqda...
+            {t('search.searching')}
           </p>
         )}
 
@@ -101,8 +104,8 @@ function Search() {
           <>
             <p style={{ fontFamily: 'var(--font-body)', fontSize: '0.85rem', color: 'var(--ink-muted)', marginBottom: '1.25rem' }}>
               {results.length > 0
-                ? `${results.length} ta natija topildi`
-                : `"${query}" bo'yicha hech narsa topilmadi`}
+                ? t('search.results', { count: results.length })
+                : t('search.noResults', { query })}
             </p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
@@ -128,14 +131,14 @@ function Search() {
                     </div>
                     <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.5rem' }}>
                       <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.75rem', background: 'var(--paper-dark)', color: 'var(--ink-muted)', padding: '2px 10px', borderRadius: '20px' }}>
-                        {text.grade}-sinf
+                        {t('common.grade', { n: text.grade })}
                       </span>
                       <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.75rem', background: 'var(--paper-dark)', color: 'var(--ink-muted)', padding: '2px 10px', borderRadius: '20px' }}>
-                        {text.quarter}-chorak
+                        {t('common.quarter', { n: text.quarter })}
                       </span>
                       {text.questions?.length > 0 && (
                         <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.75rem', background: 'var(--paper-dark)', color: 'var(--ink-muted)', padding: '2px 10px', borderRadius: '20px' }}>
-                          {text.questions.length} ta savol
+                          {t('common.questionsCount', { count: text.questions.length })}
                         </span>
                       )}
                     </div>
@@ -148,7 +151,7 @@ function Search() {
             </div>
           </>
         )}
-        <BackButton to="/" label="Bosh sahifaga qaytish" />
+        <BackButton to="/" label={t('common.backHome')} />
       </div>
     </div>
   );

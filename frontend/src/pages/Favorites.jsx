@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useFavorites } from '../hooks/useFavorites';
 import BackButton from '../components/BackButton';
 
 function Favorites() {
+  const { t } = useTranslation();
   const { favorites, toggleFavorite } = useFavorites();
 
   return (
@@ -10,21 +12,21 @@ function Favorites() {
       <div className="container" style={{ maxWidth: '720px' }}>
 
         <nav style={{ fontFamily: 'var(--font-body)', fontSize: '0.85rem', color: 'var(--ink-muted)', marginBottom: '1.5rem' }}>
-          <Link to="/" style={{ color: 'var(--ink-muted)', textDecoration: 'none' }}>Bosh sahifa</Link>
+          <Link to="/" style={{ color: 'var(--ink-muted)', textDecoration: 'none' }}>{t('common.home')}</Link>
           <span style={{ margin: '0 0.5rem' }}>/</span>
-          <span>Sevimlilar</span>
+          <span>{t('favorites.title')}</span>
         </nav>
 
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2.2rem', marginBottom: '0.5rem' }}>Sevimlilar</h1>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2.2rem', marginBottom: '0.5rem' }}>{t('favorites.title')}</h1>
         <p style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-muted)', fontSize: '0.9rem', marginBottom: '2rem' }}>
-          {favorites.length > 0 ? `${favorites.length} ta saqlangan matn` : ''}
+          {favorites.length > 0 ? t('favorites.count', { count: favorites.length }) : ''}
         </p>
 
         {favorites.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '4rem 0' }}>
             <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🔖</div>
             <p style={{ fontFamily: 'var(--font-body)', color: 'var(--ink-muted)', fontStyle: 'italic' }}>
-              Hali sevimli matnlar yo'q.<br />Matn o'qiyotganda ♥ tugmasini bosing.
+              {t('favorites.empty')}<br />{t('favorites.emptyHint')}
             </p>
           </div>
         ) : (
@@ -43,16 +45,16 @@ function Favorites() {
                   </div>
                   <div style={{ display: 'flex', gap: '0.5rem' }}>
                     <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.75rem', background: 'var(--paper-dark)', color: 'var(--ink-muted)', padding: '2px 10px', borderRadius: '20px' }}>
-                      {text.grade}-sinf
+                      {t('common.grade', { n: text.grade })}
                     </span>
                     <span style={{ fontFamily: 'var(--font-body)', fontSize: '0.75rem', background: 'var(--paper-dark)', color: 'var(--ink-muted)', padding: '2px 10px', borderRadius: '20px' }}>
-                      {text.quarter}-chorak
+                      {t('common.quarter', { n: text.quarter })}
                     </span>
                   </div>
                 </Link>
                 <button
                   onClick={() => toggleFavorite(text)}
-                  title="Sevimlilardan olib tashlash"
+                  title={t('favorites.remove')}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.2rem', color: '#c0392b', padding: '4px' }}
                 >
                   ♥
@@ -61,7 +63,7 @@ function Favorites() {
             ))}
           </div>
         )}
-        <BackButton to="/" label="Bosh sahifaga qaytish" />
+        <BackButton to="/" label={t('common.backHome')} />
       </div>
     </div>
   );
